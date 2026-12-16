@@ -2,6 +2,32 @@ import csv
 import json
 import urllib.request
 from datetime import datetime
+import os
+import json
+
+def aggiungi_tendenza(nuovi_dati, percorso_json="prezzi.json"):
+    vecchi_prezzi = {"benzina": {}, "diesel": {}}
+    if os.path.exists(percorso_json):
+        try:
+            with open(percorso_json, "r", encoding="utf-8") as f:
+                vecchio = json.load(f)
+                for carb in ["benzina", "diesel"]:
+                    for item in vecchio.get(carb, []):
+                        vecchi_prezzi[carb][item["nome"]] = float(item["prezzo"])
+        except Exception:
+            pass
+
+    for carb in ["benzina", "diesel"]:
+        for item in nuovi_dati.get(carb, []):
+            nome = item["nome"]
+            attuale = float(item["prezzo"])
+            if nome in vecchi_prezzi[carb]:
+                item["diff"] = round(attuale - vecchi_prezzi[carb][nome], 3)
+            else:
+                item["diff"] = 0.0
+
+    return nuovi_dati
+
 
 # ==========================================
 # CONFIGURAZIONE SCONTO FVG - AREA 1 (NO IBRIDE)
@@ -146,7 +172,8 @@ def main():
         "diesel": formatta_classifica(tutte, "diesel"),
     }
 
-    with open("prezzi.json", "w", encoding="utf-8") as f:
+  output = aggiungi_tendenza(output, "prezzi.json")
+  with open("prezzi.json", "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
 
