@@ -1,0 +1,25 @@
+{
+  "aggiornato_il": "16/12/2026 19:01",
+  "sconto_fvg": {
+    "benzina": 0.29,
+    "diesel": 0.2
+  },
+  "benzina": [
+    {
+      "nome": "SLO - MOL (ex OMV) Sežana",
+      "prezzo": "1.532",
+      "colore": "#00E676"
+    },
+    {
+      "nome": "SLO - Petrol Sežana",
+      "prezzo": "1.532",
+      "colore": "#FFFFFF"
+    },
+    {
+      "nome": "SLO - Shell Sežana",
+      "prezzo": "1.544",
+      "colore": "#FF5252"
+    }
+  ],
+  "diesel": []
+}
