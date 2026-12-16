@@ -1,0 +1,33 @@
+name: Aggiorna Prezzi Carburanti
+
+on:
+  schedule:
+    # Gira ogni giorno alle 08:45 UTC (09:45 ora italiana)
+    - cron: '45 8 * * *'
+  workflow_dispatch: # Permette anche l'avvio manuale con un clic
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Imposta Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Esegui script prezzi
+        run: python aggiorna.py
+
+      - name: Salva prezzi.json aggiornato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prezzi.json
+          git commit -m "Aggiornamento prezzi carburanti" || exit 0
+          git push
