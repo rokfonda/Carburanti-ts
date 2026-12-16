@@ -3,65 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="./manifest.json?v=3" />
-<link rel="icon" type="image/png" href="./icona.png?v=3" />
-<link rel="apple-touch-icon" href="./icona.png?v=3" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="./manifest.json?v=4" />
+  <link rel="icon" type="image/png" href="./icona.png?v=4" />
+  <link rel="apple-touch-icon" href="./icona.png?v=4" />
   <title>Prezzi Carburanti TS / Sežana</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --green: #00e676;
-      --red: #ff5252;
+      --bg: #090d16;
+      --bg-glow: radial-gradient(circle at 50% 0%, #162238 0%, #090d16 65%);
+      --card: rgba(20, 29, 47, 0.78);
+      --card-border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --red: #f43f5e;
       --accent: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
+      background-image: var(--bg-glow);
       color: var(--text);
-      padding: 16px;
+      padding: 20px 16px 32px;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
     .container {
-      max-width: 900px;
+      max-width: 860px;
       margin: 0 auto;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      margin-bottom: 22px;
     }
-    h1 {
-      font-size: 1.25rem;
+    .title-group h1 {
+      font-size: 1.2rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      color: #ffffff;
     }
     .meta {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    button.refresh {
-      background: var(--card);
-      color: var(--accent);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-icon, .btn-refresh {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      height: 34px;
+      border-radius: 10px;
       cursor: pointer;
+      transition: all 0.15s ease;
+      backdrop-filter: blur(8px);
     }
-    button.refresh:active { transform: scale(0.97); }
+    .btn-icon {
+      width: 34px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .btn-icon:hover, .btn-icon.active {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .btn-refresh {
+      padding: 0 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .btn-refresh:active, .btn-icon:active { transform: scale(0.95); }
+
+    /* Box Info a scomparsa */
+    .info-panel {
+      display: none;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .info-panel.open { display: block; }
+    .info-panel p + p { margin-top: 8px; }
+    .info-panel strong { color: #ffffff; }
+
     .grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -72,123 +123,192 @@
     }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     }
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 12px;
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--muted);
-      background: rgba(15, 23, 42, 0.6);
-      padding: 3px 8px;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--card-border);
+      padding: 3px 9px;
       border-radius: 999px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.09);
     }
-    tr + tr td {
-      border-top: 1px solid rgba(51, 65, 85, 0.6);
-    }
-    td {
-      padding: 10px 4px;
-      font-size: 0.94rem;
-    }
-    td.station {
+    .row:first-child { border-top: none; padding-top: 4px; }
+    .row:last-child { padding-bottom: 2px; }
+
+    .station-name {
+      font-size: 0.92rem;
       font-weight: 500;
-      padding-right: 10px;
+      color: #e2e8f0;
     }
-    td.price {
+    .price-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       text-align: right;
+    }
+    .trend {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .trend.down {
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .trend.up {
+      color: var(--red);
+      background: rgba(244, 63, 94, 0.12);
+    }
+    .trend.flat {
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.08);
+    }
+    .price {
       font-variant-numeric: tabular-nums;
       font-weight: 700;
       font-size: 1.05rem;
+      letter-spacing: -0.01em;
       white-space: nowrap;
     }
     .error {
-      background: rgba(255, 82, 82, 0.15);
-      border: 1px solid var(--red);
-      color: #fecaca;
-      padding: 12px;
-      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      padding: 12px 14px;
+      border-radius: 12px;
       margin-bottom: 16px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>Prezzi Carburanti TS / Sežana</h1>
-        <div class="meta" id="meta">Caricamento dati...</div>
+      <div class="title-group">
+        <h1>Carburanti TS · Sežana</h1>
+        <div class="meta">
+          <span class="dot"></span>
+          <span id="meta">Aggiornamento...</span>
+        </div>
       </div>
-      <button class="refresh" onclick="caricaPrezzi()">Aggiorna</button>
+      <div class="actions">
+        <button class="btn-icon" id="btn-info" onclick="toggleInfo()" aria-label="Informazioni">i</button>
+        <button class="btn-refresh" onclick="caricaPrezzi()">Aggiorna</button>
+      </div>
     </header>
+
+    <aside class="info-panel" id="info-panel">
+      <p><strong>Come funziona:</strong> i prezzi vengono aggiornati automaticamente ogni giorno dalle fonti ufficiali <strong>MIMIT</strong> (Italia) e <strong>Goriva.si</strong> (Slovenia), ordinati dal più conveniente al più caro.</p>
+      <p><strong>Sconto FVG Area 1:</strong> alle stazioni di Trieste è già detratto lo sconto regionale FVG. I colori indicano la convenienza relativa, mentre le frecce (<strong>▼</strong> / <strong>▲</strong>) mostrano la variazione rispetto al rilevamento precedente.</p>
+    </aside>
 
     <div id="errore" class="error" style="display:none;"></div>
 
     <div class="grid">
       <section class="card">
-        <div class="card-title">
-          <span>⛽ Benzina</span>
+        <div class="card-header">
+          <span class="card-title">⛽ Benzina</span>
           <span class="badge" id="sconto-benzina">Area 1</span>
         </div>
-        <table>
-          <tbody id="tab-benzina"></tbody>
-        </table>
+        <div id="tab-benzina"></div>
       </section>
 
       <section class="card">
-        <div class="card-title">
-          <span>🚛 Diesel</span>
+        <div class="card-header">
+          <span class="card-title">🚛 Diesel</span>
           <span class="badge" id="sconto-diesel">Area 1</span>
         </div>
-        <table>
-          <tbody id="tab-diesel"></tbody>
-        </table>
+        <div id="tab-diesel"></div>
       </section>
     </div>
   </div>
 
   <script>
+    function toggleInfo() {
+      const panel = document.getElementById("info-panel");
+      const btn = document.getElementById("btn-info");
+      panel.classList.toggle("open");
+      btn.classList.toggle("active");
+    }
+
     function formattaNome(nome) {
       return nome
         .replace("SLO - ", "🇸🇮 ")
         .replace("TS - ", "🇮🇹 ");
     }
 
-    function popolaTabella(idTbody, lista) {
-      const tbody = document.getElementById(idTbody);
-      tbody.innerHTML = "";
+    function creaBadgeTendenza(diff) {
+      const span = document.createElement("span");
+      if (typeof diff !== "number" || Math.abs(diff) < 0.001) {
+        span.className = "trend flat";
+        span.textContent = "—";
+      } else if (diff < 0) {
+        span.className = "trend down";
+        span.textContent = "▼ " + Math.abs(diff).toFixed(3);
+      } else {
+        span.className = "trend up";
+        span.textContent = "▲ +" + diff.toFixed(3);
+      }
+      return span;
+    }
+
+    function popolaLista(idContainer, lista) {
+      const container = document.getElementById(idContainer);
+      container.innerHTML = "";
       if (!lista || lista.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="2" style="color:#94a3b8">Nessun dato disponibile</td></tr>';
+        container.innerHTML = '<div class="row"><span class="station-name" style="color:#8b9bb4">Nessun dato disponibile</span></div>';
         return;
       }
       lista.forEach(item => {
-        const tr = document.createElement("tr");
-        const tdNome = document.createElement("td");
-        tdNome.className = "station";
-        tdNome.textContent = formattaNome(item.nome);
+        const row = document.createElement("div");
+        row.className = "row";
 
-        const tdPrezzo = document.createElement("td");
-        tdPrezzo.className = "price";
-        tdPrezzo.style.color = item.colore || "#f8fafc";
-        tdPrezzo.textContent = item.prezzo + " €";
+        const nome = document.createElement("span");
+        nome.className = "station-name";
+        nome.textContent = formattaNome(item.nome);
 
-        tr.appendChild(tdNome);
-        tr.appendChild(tdPrezzo);
-        tbody.appendChild(tr);
+        const priceBox = document.createElement("div");
+        priceBox.className = "price-box";
+
+        const trend = creaBadgeTendenza(item.diff);
+
+        const prezzo = document.createElement("span");
+        prezzo.className = "price";
+        prezzo.style.color = item.colore || "#f1f5f9";
+        prezzo.textContent = Number(item.prezzo).toFixed(3) + " €";
+
+        priceBox.appendChild(trend);
+        priceBox.appendChild(prezzo);
+        row.appendChild(nome);
+        row.appendChild(priceBox);
+        container.appendChild(row);
       });
     }
 
@@ -196,22 +316,21 @@
       const errBox = document.getElementById("errore");
       errBox.style.display = "none";
       try {
-        // Parametro anti-cache per leggere sempre l'ultimo prezzi.json
         const res = await fetch("./prezzi.json?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
-        document.getElementById("meta").textContent = "Aggiornato il: " + data.aggiornato_il;
+        document.getElementById("meta").textContent = "Aggiornato: " + data.aggiornato_il;
         if (data.sconto_fvg) {
-          document.getElementById("sconto-benzina").textContent = "Sconto IT: -" + data.sconto_fvg.benzina.toFixed(2) + " €";
-          document.getElementById("sconto-diesel").textContent = "Sconto IT: -" + data.sconto_fvg.diesel.toFixed(2) + " €";
+          document.getElementById("sconto-benzina").textContent = "IT -" + data.sconto_fvg.benzina.toFixed(2) + " €";
+          document.getElementById("sconto-diesel").textContent = "IT -" + data.sconto_fvg.diesel.toFixed(2) + " €";
         }
 
-        popolaTabella("tab-benzina", data.benzina);
-        popolaTabella("tab-diesel", data.diesel);
+        popolaLista("tab-benzina", data.benzina);
+        popolaLista("tab-diesel", data.diesel);
       } catch (e) {
         errBox.style.display = "block";
-        errBox.textContent = "Impossibile leggere prezzi.json (" + e.message + "). Verifica che prezzi.json sia nella stessa cartella.";
+        errBox.textContent = "Impossibile caricare i dati (" + e.message + ").";
       }
     }
 
