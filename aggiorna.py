@@ -1,9 +1,9 @@
 import csv
 import json
+import os
 import urllib.request
 from datetime import datetime
-import os
-import json
+
 
 def aggiungi_tendenza(nuovi_dati, percorso_json="prezzi.json"):
     vecchi_prezzi = {"benzina": {}, "diesel": {}}
@@ -64,6 +64,8 @@ def elabora_italia():
     url_prezzi = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
 
     righe_ana = scarica_testo(url_anagrafica).splitlines()[1:]
+    if not righe_ana:
+        return []
     sep_ana = rileva_separatore(righe_ana[0])
     impianti_trovati = {}
 
@@ -83,6 +85,8 @@ def elabora_italia():
                 }
 
     righe_prz = scarica_testo(url_prezzi).splitlines()[1:]
+    if not righe_prz:
+        return list(impianti_trovati.values())
     sep_prz = rileva_separatore(righe_prz[0])
     reader_prz = csv.DictReader(righe_prz, delimiter=sep_prz)
 
