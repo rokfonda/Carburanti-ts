@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090d16" />
-  <link rel="manifest" href="./manifest.json?v=4" />
-  <link rel="icon" type="image/png" href="./icona.png?v=4" />
-  <link rel="apple-touch-icon" href="./icona.png?v=4" />
+  <meta name="theme-color" content="#070a12" />
+  <link rel="manifest" href="./manifest.json?v=6" />
+  <link rel="icon" type="image/png" href="./icona.png?v=6" />
+  <link rel="apple-touch-icon" href="./icona.png?v=6" />
   <title>Prezzi Carburanti TS / Sežana</title>
   <style>
     :root {
-      --bg: #090d16;
-      --bg-glow: radial-gradient(circle at 50% 0%, #162238 0%, #090d16 65%);
-      --card: rgba(20, 29, 47, 0.78);
-      --card-border: rgba(148, 163, 184, 0.14);
-      --text: #f1f5f9;
-      --muted: #8b9bb4;
+      --bg: #070a12;
+      --card: rgba(14, 20, 36, 0.72);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --green: #10b981;
       --red: #f43f5e;
       --accent: #38bdf8;
@@ -23,14 +22,30 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      background-image: var(--bg-glow);
+      background-color: var(--bg);
       color: var(--text);
-      padding: 20px 16px 32px;
+      padding: 20px 16px 36px;
       min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
+    .aurora {
+      position: fixed;
+      inset: -15%;
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(65px) saturate(150%);
+      opacity: 0.85;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(255, 138, 43, 0.62), transparent 38%),
+        radial-gradient(circle at 38% 45%, rgba(139, 92, 246, 0.52), transparent 46%),
+        radial-gradient(circle at 65% 50%, rgba(37, 99, 235, 0.45), transparent 48%),
+        radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.28), transparent 40%);
+    }
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 860px;
       margin: 0 auto;
     }
@@ -42,10 +57,13 @@
       margin-bottom: 22px;
     }
     .title-group h1 {
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 55%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .meta {
       font-size: 0.78rem;
@@ -60,6 +78,7 @@
       height: 6px;
       border-radius: 50%;
       background: var(--green);
+      box-shadow: 0 0 8px var(--green);
       display: inline-block;
     }
     .actions {
@@ -68,14 +87,14 @@
       gap: 8px;
     }
     .btn-icon, .btn-refresh {
-      background: rgba(30, 41, 59, 0.7);
+      background: rgba(15, 23, 42, 0.68);
       border: 1px solid var(--card-border);
       color: var(--text);
       height: 34px;
       border-radius: 10px;
       cursor: pointer;
       transition: all 0.15s ease;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(12px);
     }
     .btn-icon {
       width: 34px;
@@ -86,33 +105,34 @@
       color: var(--muted);
     }
     .btn-icon:hover, .btn-icon.active {
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.4);
+      color: #ffffff;
+      border-color: rgba(167, 139, 250, 0.55);
     }
     .btn-refresh {
       padding: 0 13px;
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--accent);
+      color: #e0f2fe;
+    }
+    .btn-refresh:hover {
+      border-color: rgba(56, 189, 248, 0.5);
     }
     .btn-refresh:active, .btn-icon:active { transform: scale(0.95); }
-
-    /* Box Info a scomparsa */
     .info-panel {
       display: none;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 14px;
+      background: rgba(12, 18, 34, 0.86);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: 16px;
       padding: 14px 16px;
       margin-bottom: 18px;
       font-size: 0.82rem;
       line-height: 1.55;
       color: #cbd5e1;
+      backdrop-filter: blur(14px);
     }
     .info-panel.open { display: block; }
     .info-panel p + p { margin-top: 8px; }
     .info-panel strong { color: #ffffff; }
-
     .grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -122,12 +142,26 @@
       .grid { grid-template-columns: 1fr 1fr; }
     }
     .card {
+      position: relative;
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 18px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.28), rgba(139, 92, 246, 0.22), rgba(56, 189, 248, 0.22));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
     }
     .card-header {
       display: flex;
@@ -143,9 +177,9 @@
     .badge {
       font-size: 0.7rem;
       font-weight: 600;
-      color: var(--muted);
-      background: rgba(9, 13, 22, 0.55);
-      border: 1px solid var(--card-border);
+      color: #cbd5e1;
+      background: rgba(7, 10, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -154,15 +188,14 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 0;
-      border-top: 1px solid rgba(148, 163, 184, 0.09);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
     .row:first-child { border-top: none; padding-top: 4px; }
     .row:last-child { padding-bottom: 2px; }
-
     .station-name {
       font-size: 0.92rem;
       font-weight: 500;
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
     .price-box {
       display: flex;
@@ -180,15 +213,15 @@
     }
     .trend.down {
       color: var(--green);
-      background: rgba(16, 185, 129, 0.12);
+      background: rgba(16, 185, 129, 0.14);
     }
     .trend.up {
       color: var(--red);
-      background: rgba(244, 63, 94, 0.12);
+      background: rgba(244, 63, 94, 0.14);
     }
     .trend.flat {
       color: var(--muted);
-      background: rgba(148, 163, 184, 0.08);
+      background: rgba(148, 163, 184, 0.1);
     }
     .price {
       font-variant-numeric: tabular-nums;
@@ -198,8 +231,8 @@
       white-space: nowrap;
     }
     .error {
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
       color: #fecdd3;
       padding: 12px 14px;
       border-radius: 12px;
@@ -209,6 +242,7 @@
   </style>
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"></div>
   <div class="container">
     <header>
       <div class="title-group">
@@ -283,7 +317,7 @@
       const container = document.getElementById(idContainer);
       container.innerHTML = "";
       if (!lista || lista.length === 0) {
-        container.innerHTML = '<div class="row"><span class="station-name" style="color:#8b9bb4">Nessun dato disponibile</span></div>';
+        container.innerHTML = '<div class="row"><span class="station-name" style="color:#94a3b8">Nessun dato disponibile</span></div>';
         return;
       }
       lista.forEach(item => {
@@ -301,7 +335,7 @@
 
         const prezzo = document.createElement("span");
         prezzo.className = "price";
-        prezzo.style.color = item.colore || "#f1f5f9";
+        prezzo.style.color = item.colore || "#f8fafc";
         prezzo.textContent = Number(item.prezzo).toFixed(3) + " €";
 
         priceBox.appendChild(trend);
@@ -338,3 +372,4 @@
   </script>
 </body>
 </html>
+
