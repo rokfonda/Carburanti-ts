@@ -176,6 +176,32 @@
     .info-panel.open { display: block; }
     .info-panel p + p { margin-top: 8px; }
     .info-panel strong { color: #ffffff; }
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 6px 10px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+    .source-link:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
     .grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -306,6 +332,14 @@
     <aside class="info-panel" id="info-panel">
       <p><strong>Come funziona:</strong> i prezzi vengono aggiornati automaticamente ogni giorno dalle fonti ufficiali <strong>MIMIT</strong> (Italia) e <strong>Goriva.si</strong> (Slovenia), ordinati dal più conveniente al più caro.</p>
       <p><strong>Sconto FVG Area 1:</strong> alle stazioni di Trieste è già detratto lo sconto regionale FVG. I colori indicano la convenienza relativa, mentre le frecce (<strong>▼</strong> / <strong>▲</strong>) mostrano la variazione rispetto al rilevamento precedente.</p>
+    <div class="source-links">
+        <a class="source-link" href="https://carburanti.mise.gov.it/" target="_blank" rel="noopener noreferrer">
+          🇮🇹 Osservaprezzi MIMIT ↗
+        </a>
+        <a class="source-link" href="https://goriva.si/" target="_blank" rel="noopener noreferrer">
+          🇸🇮 Goriva.si ↗
+        </a>
+      </div>
     </aside>
 
     <div id="errore" class="error" style="display:none;"></div>
