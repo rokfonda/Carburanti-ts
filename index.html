@@ -32,16 +32,36 @@
     }
     .aurora {
       position: fixed;
-      inset: -15%;
+      inset: -22%;
       z-index: 0;
       pointer-events: none;
       filter: blur(65px) saturate(150%);
       opacity: 0.85;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      animation: auroraDrift 18s ease-in-out infinite alternate;
       background:
         radial-gradient(circle at 12% 20%, rgba(255, 138, 43, 0.62), transparent 38%),
         radial-gradient(circle at 38% 45%, rgba(139, 92, 246, 0.52), transparent 46%),
         radial-gradient(circle at 65% 50%, rgba(37, 99, 235, 0.45), transparent 48%),
         radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.28), transparent 40%);
+    }
+    .aurora.shaken {
+      filter: blur(60px) saturate(185%) hue-rotate(28deg);
+    }
+    @keyframes auroraDrift {
+      0% {
+        transform: translate3d(-3%, -2%, 0) scale(1) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(3%, 2%, 0) scale(1.06) rotate(4deg);
+      }
+      100% {
+        transform: translate3d(-2%, 3%, 0) scale(1.03) rotate(-3deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aurora { animation: none; transition: none; }
     }
     .container {
       position: relative;
@@ -242,7 +262,7 @@
   </style>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"></div>
+  <div class="aurora" id="aurora" aria-hidden="true"></div>
   <div class="container">
     <header>
       <div class="title-group">
@@ -253,8 +273,8 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn-icon" id="btn-info" onclick="toggleInfo()" aria-label="Informazioni">i</button>
-        <button class="btn-refresh" onclick="caricaPrezzi()">Aggiorna</button>
+        <button class="btn-icon" id="btn-info" onclick="attivaSensoriEToggleInfo()" aria-label="Informazioni">i</button>
+        <button class="btn-refresh" onclick="attivaSensoriEAggiorna()">Aggiorna</button>
       </div>
     </header>
 
@@ -285,11 +305,70 @@
   </div>
 
   <script>
+    let sensoriAttivi = false;
+    let ultimoScuotimento = 0;
+    let resetScuotimentoTimer = null;
+
+    function gestisciMovimento(event) {
+      const acc = event.acceleration || event.accelerationIncludingGravity;
+      if (!acc) return;
+      const x = acc.x || 0;
+      const y = acc.y || 0;
+      const z = acc.z || 0;
+      const intensita = Math.sqrt(x * x + y * y + z * z);
+
+      // Soglia calibrata per distinguere uno scuotimento da un piccolo movimento
+      const soglia = event.acceleration ? 14 : 23;
+      const ora = Date.now();
+      if (intensita > soglia && ora - ultimoScuotimento > 450) {
+        ultimoScuotimento = ora;
+        const aurora = document.getElementById("aurora");
+        if (!aurora) return;
+
+        const dx = Math.max(-48, Math.min(48, (Math.random() - 0.5) * 80)).toFixed(1);
+        const dy = Math.max(-48, Math.min(48, (Math.random() - 0.5) * 80)).toFixed(1);
+        const rot = ((Math.random() - 0.5) * 24).toFixed(1);
+
+        aurora.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.12) rotate(${rot}deg)`;
+        aurora.classList.add("shaken");
+
+        clearTimeout(resetScuotimentoTimer);
+        resetScuotimentoTimer = setTimeout(() => {
+          aurora.style.transform = "";
+          aurora.classList.remove("shaken");
+        }, 700);
+      }
+    }
+
+    async function abilitaMovimento() {
+      if (sensoriAttivi || typeof window.DeviceMotionEvent === "undefined") return;
+      try {
+        if (typeof DeviceMotionEvent.requestPermission === "function") {
+          const stato = await DeviceMotionEvent.requestPermission();
+          if (stato !== "granted") return;
+        }
+        window.addEventListener("devicemotion", gestisciMovimento, { passive: true });
+        sensoriAttivi = true;
+      } catch (_) {
+        // Ignora se il browser o il dispositivo non espone i sensori
+      }
+    }
+
     function toggleInfo() {
       const panel = document.getElementById("info-panel");
       const btn = document.getElementById("btn-info");
       panel.classList.toggle("open");
       btn.classList.toggle("active");
+    }
+
+    function attivaSensoriEToggleInfo() {
+      abilitaMovimento();
+      toggleInfo();
+    }
+
+    function attivaSensoriEAggiorna() {
+      abilitaMovimento();
+      caricaPrezzi();
     }
 
     function formattaNome(nome) {
@@ -368,8 +447,8 @@
       }
     }
 
+    abilitaMovimento();
     caricaPrezzi();
   </script>
 </body>
 </html>
-
