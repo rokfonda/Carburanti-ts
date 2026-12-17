@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070a12" />
-  <link rel="manifest" href="./manifest.json?v=6" />
-  <link rel="icon" type="image/png" href="./icona.png?v=6" />
-  <link rel="apple-touch-icon" href="./icona.png?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
+  <link rel="icon" type="image/png" href="./icona.png?v=7" />
+  <link rel="apple-touch-icon" href="./icona.png?v=7" />
   <title>Prezzi Carburanti TS / Sežana</title>
   <style>
     :root {
@@ -32,36 +32,44 @@
     }
     .aurora {
       position: fixed;
-      inset: -22%;
+      inset: -30%;
       z-index: 0;
       pointer-events: none;
-      filter: blur(65px) saturate(150%);
-      opacity: 0.85;
-      transform: translate3d(0, 0, 0) scale(1);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-      animation: auroraDrift 18s ease-in-out infinite alternate;
+      filter: blur(55px) saturate(165%);
+      opacity: 0.9;
+      will-change: transform, filter;
+      animation: auroraDrift 9s ease-in-out infinite alternate;
       background:
-        radial-gradient(circle at 12% 20%, rgba(255, 138, 43, 0.62), transparent 38%),
-        radial-gradient(circle at 38% 45%, rgba(139, 92, 246, 0.52), transparent 46%),
-        radial-gradient(circle at 65% 50%, rgba(37, 99, 235, 0.45), transparent 48%),
-        radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.28), transparent 40%);
+        radial-gradient(circle at 18% 22%, rgba(255, 138, 43, 0.68), transparent 36%),
+        radial-gradient(circle at 45% 48%, rgba(139, 92, 246, 0.58), transparent 44%),
+        radial-gradient(circle at 72% 45%, rgba(37, 99, 235, 0.52), transparent 46%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.36), transparent 38%);
     }
     .aurora.shaken {
-      filter: blur(60px) saturate(185%) hue-rotate(28deg);
+      animation: auroraPulse 0.65s ease-out;
+      filter: blur(48px) saturate(200%) hue-rotate(35deg);
     }
     @keyframes auroraDrift {
       0% {
-        transform: translate3d(-3%, -2%, 0) scale(1) rotate(0deg);
+        transform: translate3d(-8%, -5%, 0) scale(1) rotate(0deg);
       }
       50% {
-        transform: translate3d(3%, 2%, 0) scale(1.06) rotate(4deg);
+        transform: translate3d(8%, 5%, 0) scale(1.12) rotate(7deg);
       }
       100% {
-        transform: translate3d(-2%, 3%, 0) scale(1.03) rotate(-3deg);
+        transform: translate3d(-6%, 7%, 0) scale(1.06) rotate(-6deg);
       }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .aurora { animation: none; transition: none; }
+    @keyframes auroraPulse {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1.05) rotate(0deg);
+      }
+      50% {
+        transform: translate3d(4%, -4%, 0) scale(1.18) rotate(12deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      }
     }
     .container {
       position: relative;
@@ -307,7 +315,15 @@
   <script>
     let sensoriAttivi = false;
     let ultimoScuotimento = 0;
-    let resetScuotimentoTimer = null;
+
+    function attivaImpulso() {
+      const aurora = document.getElementById("aurora");
+      if (!aurora) return;
+      aurora.classList.remove("shaken");
+      void aurora.offsetWidth;
+      aurora.classList.add("shaken");
+      setTimeout(() => aurora.classList.remove("shaken"), 700);
+    }
 
     function gestisciMovimento(event) {
       const acc = event.acceleration || event.accelerationIncludingGravity;
@@ -317,26 +333,12 @@
       const z = acc.z || 0;
       const intensita = Math.sqrt(x * x + y * y + z * z);
 
-      // Soglia calibrata per distinguere uno scuotimento da un piccolo movimento
-      const soglia = event.acceleration ? 14 : 23;
+      // Con accelerationIncludingGravity a riposo vale circa 9.8 m/s²; sopra ~16 reagisce allo scuotimento
+      const soglia = event.acceleration ? 8 : 16;
       const ora = Date.now();
       if (intensita > soglia && ora - ultimoScuotimento > 450) {
         ultimoScuotimento = ora;
-        const aurora = document.getElementById("aurora");
-        if (!aurora) return;
-
-        const dx = Math.max(-48, Math.min(48, (Math.random() - 0.5) * 80)).toFixed(1);
-        const dy = Math.max(-48, Math.min(48, (Math.random() - 0.5) * 80)).toFixed(1);
-        const rot = ((Math.random() - 0.5) * 24).toFixed(1);
-
-        aurora.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.12) rotate(${rot}deg)`;
-        aurora.classList.add("shaken");
-
-        clearTimeout(resetScuotimentoTimer);
-        resetScuotimentoTimer = setTimeout(() => {
-          aurora.style.transform = "";
-          aurora.classList.remove("shaken");
-        }, 700);
+        attivaImpulso();
       }
     }
 
@@ -349,9 +351,7 @@
         }
         window.addEventListener("devicemotion", gestisciMovimento, { passive: true });
         sensoriAttivi = true;
-      } catch (_) {
-        // Ignora se il browser o il dispositivo non espone i sensori
-      }
+      } catch (_) {}
     }
 
     function toggleInfo() {
