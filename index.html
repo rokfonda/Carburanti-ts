@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070a12" />
-  <link rel="manifest" href="./manifest.json?v=8" />
-  <link rel="icon" type="image/png" href="./icona.png?v=8" />
-  <link rel="apple-touch-icon" href="./icona.png?v=8" />
+  <link rel="manifest" href="./manifest.json?v=9" />
+  <link rel="icon" type="image/png" href="./icona.png?v=9" />
+  <link rel="apple-touch-icon" href="./icona.png?v=9" />
   <title>Prezzi Carburanti TS / Sežana</title>
   <style>
     :root {
@@ -36,51 +36,53 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fluido cromatico denso distribuito su tutto lo schermo */
+    /* Fluido cromatico ampio con spostamenti marcati su tutto lo schermo */
     .aurora-wrap {
       position: fixed;
-      inset: -35%;
+      inset: -55%;
       z-index: 0;
       pointer-events: none;
       transform: translate3d(var(--surge-x), var(--surge-y), 0) scale(var(--surge-scale)) rotate(var(--surge-rot));
-      transition: transform 1.25s cubic-bezier(0.18, 0.88, 0.28, 1);
+      transition: transform 0.95s cubic-bezier(0.16, 0.92, 0.24, 1);
       will-change: transform;
     }
     .aurora {
       width: 100%;
       height: 100%;
-      filter: blur(72px) saturate(160%) contrast(106%) hue-rotate(var(--surge-hue));
-      opacity: 0.92;
+      filter: blur(58px) saturate(180%) contrast(110%) hue-rotate(var(--surge-hue));
+      opacity: 0.95;
       will-change: transform, filter;
-      animation: liquidFlow 22s ease-in-out infinite;
-      transition: filter 1.2s cubic-bezier(0.2, 0.85, 0.3, 1);
+      animation: liquidWander 15s ease-in-out infinite;
+      transition: filter 0.85s cubic-bezier(0.18, 0.88, 0.28, 1);
       background:
-        radial-gradient(ellipse 46% 38% at 18% 20%, rgba(255, 138, 43, 0.62), transparent 72%),
-        radial-gradient(ellipse 52% 44% at 44% 48%, rgba(139, 92, 246, 0.56), transparent 75%),
-        radial-gradient(ellipse 54% 46% at 78% 36%, rgba(37, 99, 235, 0.52), transparent 76%),
-        radial-gradient(ellipse 50% 44% at 28% 78%, rgba(79, 70, 229, 0.50), transparent 76%),
-        radial-gradient(ellipse 56% 46% at 72% 82%, rgba(217, 119, 6, 0.36), transparent 78%),
-        radial-gradient(ellipse 42% 36% at 54% 66%, rgba(56, 189, 248, 0.24), transparent 74%);
+        radial-gradient(ellipse 38% 34% at 22% 24%, rgba(255, 132, 36, 0.76), transparent 72%),
+        radial-gradient(ellipse 42% 38% at 74% 28%, rgba(139, 92, 246, 0.68), transparent 74%),
+        radial-gradient(ellipse 44% 40% at 30% 76%, rgba(37, 99, 235, 0.66), transparent 75%),
+        radial-gradient(ellipse 40% 36% at 78% 74%, rgba(236, 72, 153, 0.44), transparent 74%),
+        radial-gradient(ellipse 36% 32% at 52% 50%, rgba(56, 189, 248, 0.42), transparent 72%);
     }
     .aurora.viscous {
-      filter: blur(66px) saturate(190%) contrast(110%) hue-rotate(var(--surge-hue));
+      filter: blur(48px) saturate(215%) contrast(116%) hue-rotate(var(--surge-hue));
     }
 
-    @keyframes liquidFlow {
+    @keyframes liquidWander {
       0% {
-        transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg);
+        transform: translate3d(-14%, -10%, 0) scale(1.04) rotate(-6deg);
       }
-      25% {
-        transform: translate3d(4%, -2%, 0) scale(1.08) rotate(3deg);
+      20% {
+        transform: translate3d(15%, -12%, 0) scale(1.16) rotate(8deg);
       }
-      50% {
-        transform: translate3d(5%, 5%, 0) scale(1.05) rotate(6deg);
+      45% {
+        transform: translate3d(12%, 15%, 0) scale(1.08) rotate(16deg);
       }
-      75% {
-        transform: translate3d(-4%, 4%, 0) scale(1.10) rotate(2deg);
+      70% {
+        transform: translate3d(-16%, 12%, 0) scale(1.18) rotate(4deg);
+      }
+      88% {
+        transform: translate3d(-6%, -14%, 0) scale(1.10) rotate(-10deg);
       }
       100% {
-        transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg);
+        transform: translate3d(-14%, -10%, 0) scale(1.04) rotate(-6deg);
       }
     }
 
@@ -331,6 +333,7 @@
     let sensoriAttivi = false;
     let ultimoScuotimento = 0;
     let rientroTimer = null;
+    let direzioneOnda = 1;
 
     function spingiFluido(dx, dy, rot, scale, hue) {
       const root = document.documentElement;
@@ -355,7 +358,7 @@
         if (aurora) {
           aurora.classList.remove("viscous");
         }
-      }, 320);
+      }, 420);
     }
 
     function gestisciMovimento(event) {
@@ -366,16 +369,17 @@
       const z = acc.z || 0;
       const intensita = Math.sqrt(x * x + y * y + z * z);
 
-      const soglia = event.acceleration ? 8 : 16;
+      const soglia = event.acceleration ? 7 : 15;
       const ora = Date.now();
-      if (intensita > soglia && ora - ultimoScuotimento > 380) {
+      if (intensita > soglia && ora - ultimoScuotimento > 280) {
         ultimoScuotimento = ora;
-        const spinta = Math.min(1.6, (intensita - soglia) / 14 + 0.75);
-        const dx = Math.max(-65, Math.min(65, (x * 4.5) * spinta));
-        const dy = Math.max(-65, Math.min(65, (-y * 4.5) * spinta));
-        const rot = Math.max(-14, Math.min(14, ((x - y) * 0.9) * spinta));
-        const scale = Math.min(1.16, 1.05 + spinta * 0.05);
-        const hue = Math.max(-36, Math.min(36, (x + y) * 1.4));
+        direzioneOnda *= -1;
+        const spinta = Math.min(2.2, (intensita - soglia) / 11 + 0.9);
+        const dx = Math.max(-130, Math.min(130, (x * 8.5 + direzioneOnda * 38) * spinta));
+        const dy = Math.max(-130, Math.min(130, (-y * 8.5 - direzioneOnda * 34) * spinta));
+        const rot = Math.max(-28, Math.min(28, ((x - y) * 1.6 + direzioneOnda * 10) * spinta));
+        const scale = Math.min(1.24, 1.08 + spinta * 0.06);
+        const hue = Math.max(-65, Math.min(65, (x + y) * 2.5 + direzioneOnda * 22));
         spingiFluido(dx, dy, rot, scale, hue);
       }
     }
