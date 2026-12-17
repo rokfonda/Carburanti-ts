@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070a12" />
-  <link rel="manifest" href="./manifest.json?v=7" />
-  <link rel="icon" type="image/png" href="./icona.png?v=7" />
-  <link rel="apple-touch-icon" href="./icona.png?v=7" />
+  <link rel="manifest" href="./manifest.json?v=8" />
+  <link rel="icon" type="image/png" href="./icona.png?v=8" />
+  <link rel="apple-touch-icon" href="./icona.png?v=8" />
   <title>Prezzi Carburanti TS / Sežana</title>
   <style>
     :root {
@@ -18,6 +18,11 @@
       --green: #10b981;
       --red: #f43f5e;
       --accent: #38bdf8;
+      --surge-x: 0px;
+      --surge-y: 0px;
+      --surge-rot: 0deg;
+      --surge-scale: 1;
+      --surge-hue: 0deg;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,47 +35,55 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    .aurora {
+
+    /* Fluido cromatico denso distribuito su tutto lo schermo */
+    .aurora-wrap {
       position: fixed;
-      inset: -30%;
+      inset: -35%;
       z-index: 0;
       pointer-events: none;
-      filter: blur(55px) saturate(165%);
-      opacity: 0.9;
+      transform: translate3d(var(--surge-x), var(--surge-y), 0) scale(var(--surge-scale)) rotate(var(--surge-rot));
+      transition: transform 1.25s cubic-bezier(0.18, 0.88, 0.28, 1);
+      will-change: transform;
+    }
+    .aurora {
+      width: 100%;
+      height: 100%;
+      filter: blur(72px) saturate(160%) contrast(106%) hue-rotate(var(--surge-hue));
+      opacity: 0.92;
       will-change: transform, filter;
-      animation: auroraDrift 9s ease-in-out infinite alternate;
+      animation: liquidFlow 22s ease-in-out infinite;
+      transition: filter 1.2s cubic-bezier(0.2, 0.85, 0.3, 1);
       background:
-        radial-gradient(circle at 18% 22%, rgba(255, 138, 43, 0.68), transparent 36%),
-        radial-gradient(circle at 45% 48%, rgba(139, 92, 246, 0.58), transparent 44%),
-        radial-gradient(circle at 72% 45%, rgba(37, 99, 235, 0.52), transparent 46%),
-        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.36), transparent 38%);
+        radial-gradient(ellipse 46% 38% at 18% 20%, rgba(255, 138, 43, 0.62), transparent 72%),
+        radial-gradient(ellipse 52% 44% at 44% 48%, rgba(139, 92, 246, 0.56), transparent 75%),
+        radial-gradient(ellipse 54% 46% at 78% 36%, rgba(37, 99, 235, 0.52), transparent 76%),
+        radial-gradient(ellipse 50% 44% at 28% 78%, rgba(79, 70, 229, 0.50), transparent 76%),
+        radial-gradient(ellipse 56% 46% at 72% 82%, rgba(217, 119, 6, 0.36), transparent 78%),
+        radial-gradient(ellipse 42% 36% at 54% 66%, rgba(56, 189, 248, 0.24), transparent 74%);
     }
-    .aurora.shaken {
-      animation: auroraPulse 0.65s ease-out;
-      filter: blur(48px) saturate(200%) hue-rotate(35deg);
+    .aurora.viscous {
+      filter: blur(66px) saturate(190%) contrast(110%) hue-rotate(var(--surge-hue));
     }
-    @keyframes auroraDrift {
+
+    @keyframes liquidFlow {
       0% {
-        transform: translate3d(-8%, -5%, 0) scale(1) rotate(0deg);
+        transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg);
+      }
+      25% {
+        transform: translate3d(4%, -2%, 0) scale(1.08) rotate(3deg);
       }
       50% {
-        transform: translate3d(8%, 5%, 0) scale(1.12) rotate(7deg);
+        transform: translate3d(5%, 5%, 0) scale(1.05) rotate(6deg);
+      }
+      75% {
+        transform: translate3d(-4%, 4%, 0) scale(1.10) rotate(2deg);
       }
       100% {
-        transform: translate3d(-6%, 7%, 0) scale(1.06) rotate(-6deg);
+        transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg);
       }
     }
-    @keyframes auroraPulse {
-      0% {
-        transform: translate3d(0, 0, 0) scale(1.05) rotate(0deg);
-      }
-      50% {
-        transform: translate3d(4%, -4%, 0) scale(1.18) rotate(12deg);
-      }
-      100% {
-        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-      }
-    }
+
     .container {
       position: relative;
       z-index: 1;
@@ -270,7 +283,9 @@
   </style>
 </head>
 <body>
-  <div class="aurora" id="aurora" aria-hidden="true"></div>
+  <div class="aurora-wrap" id="aurora-wrap" aria-hidden="true">
+    <div class="aurora" id="aurora"></div>
+  </div>
   <div class="container">
     <header>
       <div class="title-group">
@@ -315,14 +330,32 @@
   <script>
     let sensoriAttivi = false;
     let ultimoScuotimento = 0;
+    let rientroTimer = null;
 
-    function attivaImpulso() {
+    function spingiFluido(dx, dy, rot, scale, hue) {
+      const root = document.documentElement;
       const aurora = document.getElementById("aurora");
-      if (!aurora) return;
-      aurora.classList.remove("shaken");
-      void aurora.offsetWidth;
-      aurora.classList.add("shaken");
-      setTimeout(() => aurora.classList.remove("shaken"), 700);
+      root.style.setProperty("--surge-x", `${dx.toFixed(1)}px`);
+      root.style.setProperty("--surge-y", `${dy.toFixed(1)}px`);
+      root.style.setProperty("--surge-rot", `${rot.toFixed(1)}deg`);
+      root.style.setProperty("--surge-scale", scale.toFixed(3));
+      root.style.setProperty("--surge-hue", `${hue.toFixed(1)}deg`);
+
+      if (aurora) {
+        aurora.classList.add("viscous");
+      }
+
+      clearTimeout(rientroTimer);
+      rientroTimer = setTimeout(() => {
+        root.style.setProperty("--surge-x", "0px");
+        root.style.setProperty("--surge-y", "0px");
+        root.style.setProperty("--surge-rot", "0deg");
+        root.style.setProperty("--surge-scale", "1");
+        root.style.setProperty("--surge-hue", "0deg");
+        if (aurora) {
+          aurora.classList.remove("viscous");
+        }
+      }, 320);
     }
 
     function gestisciMovimento(event) {
@@ -333,12 +366,17 @@
       const z = acc.z || 0;
       const intensita = Math.sqrt(x * x + y * y + z * z);
 
-      // Con accelerationIncludingGravity a riposo vale circa 9.8 m/s²; sopra ~16 reagisce allo scuotimento
       const soglia = event.acceleration ? 8 : 16;
       const ora = Date.now();
-      if (intensita > soglia && ora - ultimoScuotimento > 450) {
+      if (intensita > soglia && ora - ultimoScuotimento > 380) {
         ultimoScuotimento = ora;
-        attivaImpulso();
+        const spinta = Math.min(1.6, (intensita - soglia) / 14 + 0.75);
+        const dx = Math.max(-65, Math.min(65, (x * 4.5) * spinta));
+        const dy = Math.max(-65, Math.min(65, (-y * 4.5) * spinta));
+        const rot = Math.max(-14, Math.min(14, ((x - y) * 0.9) * spinta));
+        const scale = Math.min(1.16, 1.05 + spinta * 0.05);
+        const hue = Math.max(-36, Math.min(36, (x + y) * 1.4));
+        spingiFluido(dx, dy, rot, scale, hue);
       }
     }
 
