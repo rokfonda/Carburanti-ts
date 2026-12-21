@@ -1,5 +1,5 @@
 {
-  "aggiornato_il": "19/12/2026 14:38",
+  "aggiornato_il": "21/12/2026 18:12",
   "sconto_fvg": {
     "benzina": 0.29,
     "diesel": 0.2
@@ -25,9 +25,9 @@
     },
     {
       "nome": "TS - V.le Sanzio (Q8)",
-      "prezzo": "1.589",
+      "prezzo": "1.579",
       "colore": "#FFFFFF",
-      "diff": 0.0
+      "diff": -0.01
     },
     {
       "nome": "TS - Villa Opicina (Esso)",
@@ -57,9 +57,9 @@
     },
     {
       "nome": "TS - V.le Sanzio (Q8)",
-      "prezzo": "1.939",
+      "prezzo": "1.929",
       "colore": "#FFFFFF",
-      "diff": 0.0
+      "diff": -0.01
     },
     {
       "nome": "TS - Villa Opicina (Esso)",
