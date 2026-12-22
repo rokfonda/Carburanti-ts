@@ -1,33 +1,33 @@
 {
-  "aggiornato_il": "21/12/2026 18:12",
+  "aggiornato_il": "22/12/2026 16:09",
   "sconto_fvg": {
     "benzina": 0.29,
     "diesel": 0.2
   },
   "benzina": [
     {
-      "nome": "SLO - MOL (ex OMV) Sežana",
-      "prezzo": "1.532",
+      "nome": "SLO - Petrol Sežana",
+      "prezzo": "1.530",
       "colore": "#00E676",
-      "diff": 0.0
+      "diff": -0.002
     },
     {
-      "nome": "SLO - Petrol Sežana",
+      "nome": "SLO - MOL (ex OMV) Sežana",
       "prezzo": "1.532",
-      "colore": "#00E676",
+      "colore": "#FFFFFF",
       "diff": 0.0
     },
     {
       "nome": "SLO - Shell Sežana",
-      "prezzo": "1.544",
+      "prezzo": "1.542",
       "colore": "#FFFFFF",
-      "diff": 0.0
+      "diff": -0.002
     },
     {
       "nome": "TS - V.le Sanzio (Q8)",
       "prezzo": "1.579",
       "colore": "#FFFFFF",
-      "diff": -0.01
+      "diff": 0.0
     },
     {
       "nome": "TS - Villa Opicina (Esso)",
@@ -39,27 +39,27 @@
   "diesel": [
     {
       "nome": "SLO - MOL (ex OMV) Sežana",
-      "prezzo": "1.678",
+      "prezzo": "1.657",
       "colore": "#00E676",
-      "diff": 0.0
+      "diff": -0.021
     },
     {
       "nome": "SLO - Petrol Sežana",
-      "prezzo": "1.678",
+      "prezzo": "1.657",
       "colore": "#00E676",
-      "diff": 0.0
+      "diff": -0.021
     },
     {
       "nome": "SLO - Shell Sežana",
-      "prezzo": "1.689",
+      "prezzo": "1.666",
       "colore": "#FFFFFF",
-      "diff": 0.0
+      "diff": -0.023
     },
     {
       "nome": "TS - V.le Sanzio (Q8)",
       "prezzo": "1.929",
       "colore": "#FFFFFF",
-      "diff": -0.01
+      "diff": 0.0
     },
     {
       "nome": "TS - Villa Opicina (Esso)",
